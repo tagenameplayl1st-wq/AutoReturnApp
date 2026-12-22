@@ -3,6 +3,7 @@ package com.example.autoreturn
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.media.Image
 import kotlin.math.abs
 
 data class MatchResult(
@@ -16,6 +17,37 @@ object TemplateMatcher {
         runCatching {
             context.assets.open(fileName).use { BitmapFactory.decodeStream(it) }
         }.getOrNull()
+
+    fun imageToBitmap(image: Image): Bitmap? {
+        val plane = image.planes.firstOrNull() ?: return null
+        val width = image.width
+        val height = image.height
+        if (width <= 0 || height <= 0) return null
+
+        return runCatching {
+            val pixelStride = plane.pixelStride.coerceAtLeast(1)
+            val rowStride = plane.rowStride
+            val rowPadding = (rowStride - pixelStride * width).coerceAtLeast(0)
+
+            val buffer = plane.buffer
+            buffer.rewind()
+
+            val rawBitmap = Bitmap.createBitmap(
+                width + rowPadding / pixelStride,
+                height,
+                Bitmap.Config.ARGB_8888
+            )
+            rawBitmap.copyPixelsFromBuffer(buffer)
+
+            if (rowPadding == 0) {
+                rawBitmap
+            } else {
+                val cropped = Bitmap.createBitmap(rawBitmap, 0, 0, width, height)
+                rawBitmap.recycle()
+                cropped
+            }
+        }.getOrNull()
+    }
 
     fun findBestMatch(
         screen: Bitmap,
