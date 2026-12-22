@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AutoReturnApp</string>
+    <string name="overlay_status_idle">Trạng thái: Đang chờ</string>
+    <string name="overlay_status_running">Trạng thái: Đang chạy</string>
+    <string name="overlay_stop">Dừng Overlay</string>
+    <string name="accessibility_service_description">Dịch vụ hỗ trợ thao tác chạm tự động khi màn hình hồi sinh xuất hiện.</string>
+</resources>
